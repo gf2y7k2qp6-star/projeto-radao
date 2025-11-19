@@ -1,0 +1,590 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeto Radão - Gás Radioativo Invisível</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfcfb;
+            color: #1f2937;
+        }
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 5rem;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 250px;
+            max-height: 300px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+        .tab-active {
+            border-bottom-color: #f59e0b;
+            color: #f59e0b;
+            font-weight: 600;
+        }
+        .tab-default {
+            border-bottom-color: transparent;
+            color: #6b7280;
+        }
+        .hotspot {
+            position: absolute;
+            width: 1.25rem;
+            height: 1.25rem;
+            background-color: #f59e0b;
+            border-radius: 9999px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+            z-index: 10;
+        }
+        .hotspot:hover {
+            transform: scale(1.1);
+        }
+        .hotspot-desc {
+            display: none;
+            position: absolute;
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.375rem;
+            padding: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            width: 200px;
+            z-index: 20;
+            font-size: 0.9rem;
+        }
+        .sim-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            border: 1px solid #d4d4d4;
+            background-color: #ffffff;
+            color: #374151;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .sim-btn-active {
+            background-color: #f59e0b;
+            color: #ffffff;
+            border-color: #f59e0b;
+        }
+        .partner-logo {
+            max-height: 80px;
+            object-fit: contain;
+            filter: grayscale(100%);
+            opacity: 0.7;
+            transition: all 0.3s ease;
+        }
+        .partner-logo:hover {
+            filter: grayscale(0%);
+            opacity: 1;
+        }
+        .concentration-map {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .image-caption {
+            font-size: 0.875rem;
+            color: #6b7280;
+            text-align: center;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+        .info-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .section-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #f59e0b, transparent);
+            margin: 3rem 0;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="fixed top-0 left-0 right-0 z-50 bg-white/95 shadow-md backdrop-blur-sm">
+        <div class="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div class="flex h-20 items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <img src="image.png" alt="Agrupamento de Escolas N.º 2 de Serpa" class="h-12">
+                    <a href="#inicio" class="text-xl font-bold text-amber-600">
+                        Projeto Radão
+                    </a>
+                </div>
+                <nav class="hidden space-x-2 md:flex">
+                    <a href="#problema" class="nav-link rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900">O Problema</a>
+                    <a href="#infiltracao" class="nav-link rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900">Infiltração</a>
+                    <a href="#simulador" class="nav-link rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900">Simulador</a>
+                    <a href="#solucoes" class="nav-link rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900">Soluções</a>
+                    <a href="#parceiros" class="nav-link rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-900">Parceiros</a>
+                </nav>
+                <a href="#solucoes" class="nav-link hidden rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-amber-700 sm:block">
+                    Como Prevenir
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-20">
+        <!-- Hero Section -->
+        <section id="inicio" class="flex min-h-[80vh] items-center bg-gradient-to-br from-stone-50 to-amber-50 py-24">
+            <div class="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 gap-12 md:grid-cols-2 items-center">
+                    <div class="max-w-3xl text-center md:text-left">
+                        <span class="text-base font-semibold uppercase tracking-wider text-amber-600">Projeto Científico</span>
+                        <h1 class="mt-4 text-4xl font-bold tracking-tight text-gray-900 sm:text-6xl">
+                            Radão: O Gás Radioativo Invisível
+                        </h1>
+                        <p class="mt-6 text-lg leading-8 text-gray-600">
+                            Um projeto para compreender a origem, os riscos e a deteção deste gás natural. O radão é inodoro, incolor e a segunda principal causa de cancro do pulmão, mas existem formas de o controlar.
+                        </p>
+                        <div class="mt-10 flex flex-col items-center gap-4 sm:flex-row md:justify-start">
+                            <a href="#problema" class="nav-link rounded-md bg-amber-600 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-amber-700">
+                                Perceber o Risco
+                            </a>
+                            <a href="#infiltracao" class="nav-link rounded-md px-6 py-3 text-base font-semibold leading-6 text-gray-900 hover:bg-stone-100">
+                                Ver como entra &rarr;
+                            </a>
+                        </div>
+                    </div>
+                    <div class="flex justify-center">
+                        <div class="bg-white p-6 rounded-xl shadow-xl border border-amber-100 transform rotate-1">
+                            <img src="image.png" alt="Projeto de Monitorização de Radão no Distrito de Beja" class="rounded-lg max-w-full h-auto">
+                            <p class="mt-4 text-center text-sm text-amber-700 font-medium">Projeto de Monitorização de Radão no Distrito de Beja</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Problema Section -->
+        <section id="problema" class="py-24 bg-white">
+            <div class="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">O Problema: O Que é o Radão?</h2>
+                    <p class="mt-4 text-lg text-gray-600">
+                        Esta secção detalha a ciência por trás do radão. Irá compreender a sua origem geológica, a sua natureza radioativa e, mais importante, como é que este gás natural se torna um risco significativo para a saúde quando se acumula no interior das nossas casas.
+                    </p>
+                </div>
+
+                <div class="mt-16 grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900">Origem e Natureza</h3>
+                        <p class="mt-4 text-gray-600">
+                            O Radão-222 (Rn-222) é um gás nobre que faz parte da longa cadeia de decaimento radioativo do Urânio-238, um elemento comum em solos e rochas, especialmente graníticas.
+                        </p>
+                        <div class="mt-6 rounded-lg border border-gray-200 bg-white p-4 text-center shadow-sm">
+                            <span class="text-lg font-medium text-gray-700">Urânio-238</span>
+                            <span class="mx-2 text-amber-600">&rarr;</span>
+                            <span class="text-lg font-medium text-gray-700">Rádio-226</span>
+                            <span class="mx-2 text-amber-600">&rarr;</span>
+                            <span class="text-lg font-bold text-red-600">Radão-222 (Gás)</span>
+                        </div>
+                        <p class="mt-4 text-gray-600">
+                            Por ser um gás, tem mobilidade para escapar do solo e entrar na atmosfera... ou na sua casa.
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900">O Risco para a Saúde</h3>
+                        <p class="mt-4 text-gray-600">
+                            O radão é a <strong>segunda principal causa de cancro do pulmão</strong> a nível mundial, logo após o tabaco.
+                        </p>
+                        <p class="mt-2 text-gray-600">
+                            Quando inalado, o radão (um emissor alfa) decai nos pulmões. As partículas alfa podem atingir e danificar o DNA das células pulmonares, iniciando o processo que pode levar ao cancro.
+                        </p>
+                        <div class="chart-container mt-6">
+                            <canvas id="riskChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section-divider"></div>
+                
+                <div class="mt-16">
+                    <h3 class="text-2xl font-bold text-center text-gray-900">Concentrações de Radão no Distrito de Beja</h3>
+                    <div class="flex justify-center mt-8">
+                        <div class="bg-white p-8 rounded-xl shadow-lg border border-amber-100 max-w-2xl info-card">
+                            <img src="image.png" alt="Mapa de concentrações de radão" class="concentration-map">
+                            <div class="mt-6 grid grid-cols-3 gap-4 text-center">
+                                <div class="bg-green-100 p-3 rounded-lg">
+                                    <span class="font-semibold text-green-800">Baixa</span>
+                                </div>
+                                <div class="bg-yellow-100 p-3 rounded-lg">
+                                    <span class="font-semibold text-yellow-800">Moderada</span>
+                                </div>
+                                <div class="bg-red-100 p-3 rounded-lg">
+                                    <span class="font-semibold text-red-800">Elevada</span>
+                                </div>
+                            </div>
+                            <p class="mt-6 text-center text-gray-600">Monitorização das concentrações de radão em diferentes zonas do Distrito de Beja</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Infiltração Section -->
+        <section id="infiltracao" class="bg-stone-50 py-24">
+            <div class="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl text-center md:text-left">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Como Entra na Sua Casa?</h2>
+                    <p class="mt-4 text-lg text-gray-600">
+                        O radão entra nas habitações através de qualquer abertura que ligue a casa ao solo. Esta secção apresenta um diagrama interativo. Clique nos pontos a amarelo para descobrir as vias de entrada mais comuns e perceber como o gás se infiltra vindo do subsolo.
+                    </p>
+                </div>
+                
+                <div class="mt-12">
+                    <div class="relative mx-auto w-full max-w-3xl rounded-lg border-2 border-gray-300 bg-white p-4 shadow-lg" style="height: 450px;">
+                        <div class="absolute bottom-0 left-0 right-0 h-1/3 bg-yellow-900/20">
+                            <div class="absolute top-4 left-1/2 -translate-x-1/2 rounded bg-stone-500 px-3 py-1 text-sm font-medium text-white shadow">
+                                SOLO (Fonte de Radão)
+                            </div>
+                        </div>
+                        
+                        <div class="absolute bottom-1/3 left-1/2 h-2/3 w-4/5 -translate-x-1/2 border-x-2 border-t-2 border-gray-500 bg-white">
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-2xl font-bold text-gray-300">CASA</div>
+                        </div>
+
+                        <div class="hotspot" style="bottom: 34%; left: 30%;" data-desc="Fissuras no pavimento e paredes da fundação são a via de entrada mais comum.">1</div>
+                        
+                        <div class="hotspot" style="bottom: 34%; left: 70%;" data-desc="Juntas de construção, onde o pavimento e as paredes se encontram, raramente são 100% seladas.">2</div>
+                        
+                        <div class="hotspot" style="bottom: 40%; left: 20%;" data-desc="Espaços à volta de tubos de água, saneamento ou cabos elétricos criam um caminho direto do solo.">3</div>
+                        
+                        <div class="hotspot" style="bottom: 15%; left: 80%;" data-desc="Águas subterrâneas (de poços) podem conter radão dissolvido, que é libertado no ar dentro de casa.">4</div>
+                        
+                        <div id="desc-1" class="hotspot-desc" style="bottom: 38%; left: 25%;"></div>
+                        <div id="desc-2" class="hotspot-desc" style="bottom: 38%; left: 50%;"></div>
+                        <div id="desc-3" class="hotspot-desc" style="bottom: 44%; left: 10%;"></div>
+                        <div id="desc-4" class="hotspot-desc" style="bottom: 18%; left: 60%;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulador Section -->
+        <section id="simulador" class="py-24 bg-white">
+            <div class="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Simulador de Risco</h2>
+                    <p class="mt-4 text-lg text-gray-600">
+                        Esta é uma simulação interativa baseada nos princípios do projeto. O fumo num modelo (como no projeto original) e o radão na realidade acumulam-se dependendo de duas variáveis principais: a fonte (tipo de solo) e a ventilação. Use os botões para ver como o risco muda.
+                    </p>
+                </div>
+
+                <div class="mt-12 rounded-lg border border-gray-200 bg-white p-6 shadow-lg md:p-8">
+                    <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+                        <div class="space-y-6">
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-800">1. Selecione o Tipo de Solo (Fonte)</h4>
+                                <div id="solo-group" class="mt-2 flex space-x-2">
+                                    <button class="sim-btn" data-group="solo" data-value="comum">Comum</button>
+                                    <button class="sim-btn sim-btn-active" data-group="solo" data-value="granito">Granítico</button>
+                                </div>
+                                <p class="mt-1 text-sm text-gray-500">Solos graníticos têm mais urânio, logo, maior potencial de emissão de radão.</p>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-gray-800">2. Selecione a Ventilação (Casa)</h4>
+                                <div id="vent-group" class="mt-2 flex space-x-2">
+                                    <button class="sim-btn sim-btn-active" data-group="vent" data-value="pouca">Pouca</button>
+                                    <button class="sim-btn" data-group="vent" data-value="boa">Boa</button>
+                                </div>
+                                <p class="mt-1 text-sm text-gray-500">Espaços fechados (caves) acumulam o gás. A ventilação dissipa-o.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-center rounded-lg bg-gray-50 p-6">
+                            <div class="text-center">
+                                <h4 class="text-lg font-semibold text-gray-800">Nível de Risco Simulado</h4>
+                                <div id="sim-result-box" class="mt-4 rounded-lg px-6 py-4 text-white shadow-md transition-all">
+                                    <span id="sim-result-text" class="text-2xl font-bold"></span>
+                                </div>
+                                <p id="sim-result-desc" class="mt-4 text-gray-600"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Soluções Section -->
+        <section id="solucoes" class="bg-stone-50 py-24">
+            <div class="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Soluções: Prevenção e Mitigação</h2>
+                    <p class="mt-4 text-lg text-gray-600">
+                        O radão é um risco real, mas é um risco que pode ser gerido. Esta secção divide as soluções em duas categorias: ações de <strong>Prevenção</strong> que todos podemos tomar para reduzir a acumulação, e métodos de <strong>Mitigação</strong> profissionais para casos de risco elevado. Clique nos separadores para explorar.
+                    </p>
+                </div>
+
+                <div class="mt-12">
+                    <div class="border-b border-gray-200">
+                        <nav class="-mb-px flex space-x-6" aria-label="Tabs">
+                            <button class="tab-btn whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium" data-tab="tab-prevencao">Prevenção (Ação Imediata)</button>
+                            <button class="tab-btn whitespace-nowrap border-b-2 px-1 py-4 text-sm font-medium" data-tab="tab-mitigacao">Mitigação (Ação Profissional)</button>
+                        </nav>
+                    </div>
+
+                    <div class="mt-8">
+                        <div id="tab-prevencao" class="tab-content">
+                            <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+                                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm info-card">
+                                    <h4 class="text-lg font-semibold text-amber-600">Ventilação</h4>
+                                    <p class="mt-3 text-gray-600">A medida mais simples e eficaz. O radão acumula-se em ar viciado. Ventilar frequentemente a casa, abrindo janelas em lados opostos (para criar corrente de ar), é crucial.</p>
+                                    <p class="mt-2 text-gray-600">Preste especial atenção a caves e pisos térreos.</p>
+                                </div>
+                                <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm info-card">
+                                    <h4 class="text-lg font-semibold text-amber-600">Vedação</h4>
+                                    <p class="mt-3 text-gray-600">Reduzir as vias de entrada. Inspecione a sua cave ou rés-do-chão à procura de fissuras visíveis no pavimento ou paredes.</p>
+                                    <p class="mt-2 text-gray-600">Vede estas fendas e as áreas à volta de canos com selantes de poliuretano ou outros materiais adequados.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="tab-mitigacao" class="tab-content hidden">
+                            <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm info-card">
+                                <h4 class="text-lg font-semibold text-amber-600">Sistema de Despressurização do Solo</h4>
+                                <p class="mt-3 text-gray-600">Este é o método de mitigação mais comum e eficaz para níveis elevados de radão. Não é algo que se faça em casa; requer instalação profissional.</p>
+                                <ul class="mt-4 list-inside list-disc space-y-2 text-gray-600">
+                                    <li>Consiste em instalar um ou mais tubos por baixo da laje da sua casa.</li>
+                                    <li>Um ventilador (motor) é ligado a este tubo, criando uma sucção constante.</li>
+                                    <li>Este sistema "suga" o gás radão do solo <em>antes</em> que ele possa entrar na casa e expele-o em segurança para a atmosfera exterior, onde se dilui rapidamente.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Parceiros Section -->
+        <section id="parceiros" class="py-24 bg-white">
+            <div class="container mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl text-center mx-auto">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Parceiros do Projeto</h2>
+                    <p class="mt-4 text-lg text-gray-600">
+                        Este projeto conta com a colaboração de instituições de referência que contribuíram para o seu desenvolvimento e implementação.
+                    </p>
+                </div>
+
+                <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-stone-50 p-8 rounded-xl border border-amber-100 text-center info-card">
+                        <img src="image.png" alt="Agrupamento de Escolas N.º 2 de Serpa" class="mx-auto h-24 object-contain">
+                        <h3 class="mt-6 text-xl font-semibold text-gray-900">Agrupamento de Escolas N.º 2 de Serpa</h3>
+                        <p class="mt-3 text-gray-600">Instituição promotora do projeto educacional sobre o radão.</p>
+                    </div>
+                    
+                    <div class="bg-stone-50 p-8 rounded-xl border border-amber-100 text-center info-card">
+                        <img src="IMG_3399.png" alt="Instituto Politécnico de Beja" class="mx-auto h-24 object-contain">
+                        <h3 class="mt-6 text-xl font-semibold text-gray-900">Instituto Politécnico de Beja</h3>
+                        <p class="mt-3 text-gray-600">Parceiro científico no estudo e monitorização do radão na região.</p>
+                    </div>
+                    
+                    <div class="bg-stone-50 p-8 rounded-xl border border-amber-100 text-center info-card">
+                        <img src="IMG_3398.png" alt="Agência Portuguesa do Ambiente" class="mx-auto h-24 object-contain">
+                        <h3 class="mt-6 text-xl font-semibold text-gray-900">Agência Portuguesa do Ambiente</h3>
+                        <p class="mt-3 text-gray-600">Entidade reguladora que apoia projetos de monitorização ambiental.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-gray-200 bg-white">
+        <div class="container mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-4 mb-4 md:mb-0">
+                    <img src="image.png" alt="Agrupamento de Escolas N.º 2 de Serpa" class="h-10">
+                    <div>
+                        <p class="text-sm font-medium text-gray-900">Projeto Radão</p>
+                        <p class="text-xs text-gray-500">Agrupamento de Escolas N.º 2 de Serpa</p>
+                    </div>
+                </div>
+                <p class="text-center text-sm text-gray-500">
+                    Adaptação Interativa do Projeto Científico "O Radão - O Gás Radioativo Invisível"
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // Navegação Smooth Scroll
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+
+            // Lógica das Tabs (Soluções)
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabId = button.getAttribute('data-tab');
+                    
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('tab-active');
+                        btn.classList.add('tab-default');
+                    });
+                    button.classList.add('tab-active');
+                    button.classList.remove('tab-default');
+
+                    tabContents.forEach(content => {
+                        content.classList.toggle('hidden', content.id !== tabId);
+                    });
+                });
+            });
+            if (tabButtons.length > 0) {
+                tabButtons[0].click();
+            }
+
+            // Lógica dos Hotspots (Infiltração)
+            const hotspots = document.querySelectorAll('.hotspot');
+            hotspots.forEach((hotspot, index) => {
+                const descId = `desc-${index + 1}`;
+                const descEl = document.getElementById(descId);
+                if (descEl) {
+                    descEl.innerHTML = hotspot.getAttribute('data-desc');
+                    hotspot.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const isVisible = !descEl.style.display || descEl.style.display === 'none';
+                        document.querySelectorAll('.hotspot-desc').forEach(d => d.style.display = 'none');
+                        descEl.style.display = isVisible ? 'block' : 'none';
+                    });
+                }
+            });
+            document.addEventListener('click', () => {
+                document.querySelectorAll('.hotspot-desc').forEach(d => d.style.display = 'none');
+            });
+
+            // Lógica do Simulador
+            const soloGroup = document.getElementById('solo-group');
+            const ventGroup = document.getElementById('vent-group');
+            const resultBox = document.getElementById('sim-result-box');
+            const resultText = document.getElementById('sim-result-text');
+            const resultDesc = document.getElementById('sim-result-desc');
+            
+            const riskMatrix = {
+                'granito': {
+                    'pouca': { text: 'ALTO', desc: 'A fonte é forte e a acumulação é máxima. Risco significativo.', color: 'bg-red-600' },
+                    'boa':   { text: 'MODERADO', desc: 'A fonte é forte, mas a ventilação ajuda a dissipar o gás.', color: 'bg-yellow-500' }
+                },
+                'comum': {
+                    'pouca': { text: 'MODERADO', desc: 'A fonte é fraca, mas a falta de ventilação permite alguma acumulação.', color: 'bg-yellow-500' },
+                    'boa':   { text: 'BAIXO', desc: 'A fonte é fraca e a ventilação é boa. Risco mínimo.', color: 'bg-green-600' }
+                }
+            };
+
+            function updateSimulator() {
+                const solo = soloGroup.querySelector('.sim-btn-active').getAttribute('data-value');
+                const vent = ventGroup.querySelector('.sim-btn-active').getAttribute('data-value');
+                const result = riskMatrix[solo][vent];
+
+                resultText.textContent = result.text;
+                resultDesc.textContent = result.desc;
+                
+                resultBox.className = resultBox.className.replace(/bg-\S+-600|bg-\S+-500/g, '');
+                resultBox.classList.add(result.color);
+            }
+
+            function handleSimButtonClick(group) {
+                return (e) => {
+                    if (e.target.classList.contains('sim-btn')) {
+                        group.querySelectorAll('.sim-btn').forEach(btn => btn.classList.remove('sim-btn-active'));
+                        e.target.classList.add('sim-btn-active');
+                        updateSimulator();
+                    }
+                };
+            }
+
+            soloGroup.addEventListener('click', handleSimButtonClick(soloGroup));
+            ventGroup.addEventListener('click', handleSimButtonClick(ventGroup));
+            updateSimulator(); // Run on init
+
+            // Gráfico de Risco (Chart.js)
+            const riskCtx = document.getElementById('riskChart');
+            if (riskCtx) {
+                new Chart(riskCtx.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Tabaco', 'Radão (2ª Causa)'],
+                        datasets: [{
+                            label: 'Risco Relativo (Ilustrativo)',
+                            data: [100, 20], // Valores ilustrativos para mostrar "principal" vs "segunda"
+                            backgroundColor: [
+                                'rgba(107, 114, 128, 0.7)', // Gray
+                                'rgba(245, 158, 11, 0.7)'  // Amber
+                            ],
+                            borderColor: [
+                                'rgba(107, 114, 128, 1)',
+                                'rgba(245, 158, 11, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                enabled: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                display: false
+                            },
+                            y: {
+                                ticks: {
+                                    font: {
+                                        size: 14,
+                                        family: 'Inter',
+                                        weight: '600'
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+        });
+    </script>
+</body>
+</html>
